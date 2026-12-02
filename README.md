@@ -46,7 +46,7 @@ UI (Compose)  ->  PagoFlexViewModel (StateFlow<PagoFlexUiState>)  ->  Repositori
 ```
 
 ```
-app/src/main/java/cl/duocuc/pagoflex/
+app/src/main/java/cl/movil/pagoflex/
 ├── data/
 │   ├── entity/        UsuarioEntity, OrganizacionEntity, CompromisoEntity, ComprobanteEntity, ReporteEntity, RecomendacionEntity
 │   ├── dao/           un DAO por entidad
