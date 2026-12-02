@@ -10,6 +10,12 @@ val firma = Properties().apply {
     if (archivo.exists()) archivo.inputStream().use { load(it) }
 }
 
+val propiedadesLocales = Properties().apply {
+    val archivo = rootProject.file("local.properties")
+    if (archivo.exists()) archivo.inputStream().use { load(it) }
+}
+val servidorApi: String = propiedadesLocales.getProperty("servidor.api", "http://10.0.2.2")
+
 android {
     namespace = "com.movil.pagoflex"
     compileSdk {
@@ -24,6 +30,8 @@ android {
         versionName = "1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+
+        buildConfigField("String", "SERVIDOR_API", "\"$servidorApi\"")
     }
 
     signingConfigs {
@@ -49,6 +57,7 @@ android {
     }
     buildFeatures {
         compose = true
+        buildConfig = true
     }
     testOptions {
         unitTests.isReturnDefaultValues = true
