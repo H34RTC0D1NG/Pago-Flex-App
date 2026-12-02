@@ -51,7 +51,7 @@ fun IngresoScreen(uiState: PagoFlexUiState, vm: PagoFlexViewModel) {
             habilitado = !uiState.bloqueado && uiState.estadoIngreso !is EstadoOperacion.Cargando,
             color = ColoresBotones.ingresoIngresar
         )
-        // Alerta de "cuenta creada": se cierra sola a los 5 segundos
+
         val exito = uiState.estadoIngreso as? EstadoOperacion.Exito
         if (exito != null) {
             LaunchedEffect(exito) {

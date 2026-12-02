@@ -147,12 +147,12 @@ fun ReferidosScreen(uiState: PagoFlexUiState, vm: PagoFlexViewModel) {
                 "¿Le pagas a un jardín, club o edificio por transferencia? Recomiéndalo y, si se une, ganas un logro.",
                 style = MaterialTheme.typography.bodyMedium
             )
-            BotonSecundario("Compartir mi código", color = ColoresBotones.referidosCompartirCodigo) {
+            BotonSecundario("Compartir mi código", color = ColoresBotones.referidosCompartirCodigo, onClick = {
                 compartirTexto(
                     context, "Te invito a PagoFlex",
                     "Paga tus compromisos en un solo lugar con PagoFlex. Usa mi código: " + vm.codigoReferido()
                 )
-            }
+            })
         }
         Tarjeta(titulo = "Recomendar una organización") {
             Campo(f.organizacion, { v -> vm.onFormReferido { it.copy(organizacion = v, errores = it.errores - "organizacion") } }, "Nombre de la organización", f.errores["organizacion"])

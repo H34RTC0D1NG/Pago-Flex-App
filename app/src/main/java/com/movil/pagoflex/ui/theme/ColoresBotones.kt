@@ -2,15 +2,8 @@ package com.movil.pagoflex.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-/** Color de UN botón. Cada botón de la app tiene su propia instancia, independiente de las demás. */
 class ColorBoton(val valor: Color)
 
-/**
- * Un ColorBoton por cada botón de la app. Todos parten con el mismo color (0xFF5B3FD9),
- * pero cada uno es un objeto distinto: para cambiar solo un botón, edita únicamente su línea.
- * Ejemplo:
- *     val inicioPagarAhora = ColorBoton(Color(0xFFFF6B4A))
- */
 object ColoresBotones {
     val ingresoIngresar = ColorBoton(Color(0xFF5B3FD9))
     val ingresoCuentaCliente = ColorBoton(Color(0xFF5B3FD9))

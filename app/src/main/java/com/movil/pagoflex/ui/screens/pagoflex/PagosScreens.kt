@@ -138,7 +138,7 @@ fun DetalleScreen(uiState: PagoFlexUiState, vm: PagoFlexViewModel) {
         if (c.porPagar() && bloqueo == null) BotonPrincipal("Pagar " + pesos(c.total()), vm::irAPagar, color = ColoresBotones.detallePagar)
         if (c.porPagar()) BotonSecundario("Tengo un problema con este cobro", vm::irAReportar, color = ColoresBotones.detalleReportar)
         uiState.comprobantes.find { it.compromisoId == c.id }?.let { comp ->
-            BotonSecundario("Ver comprobante", color = ColoresBotones.detalleVerComprobante) { vm.verComprobante(comp.id) }
+            BotonSecundario("Ver comprobante", color = ColoresBotones.detalleVerComprobante, onClick = { vm.verComprobante(comp.id) })
         }
         uiState.reportes.find { it.compromisoId == c.id }?.let { r ->
             Tarjeta(titulo = "Tu reporte ${r.numero}") {
@@ -217,15 +217,15 @@ fun ComprobanteScreen(uiState: PagoFlexUiState, vm: PagoFlexViewModel) {
             FilaDato("Total pagado", pesos(comp.monto), destacado = true)
         }
         BotonPrincipal("Ver mis logros", { vm.irA(Pantalla.HISTORIAL) }, color = ColoresBotones.comprobanteVerLogros)
-        BotonSecundario("Compartir comprobante", color = ColoresBotones.comprobanteCompartir) {
+        BotonSecundario("Compartir comprobante", color = ColoresBotones.comprobanteCompartir, onClick = {
             val texto = "Comprobante PagoFlex N° ${comp.numero}\n" +
-                "Fecha: ${comp.fecha.texto()} ${comp.hora}\n" +
-                "RUT: ${usuario?.rutOculto() ?: ""}\n" +
-                "Empresa: ${comp.empresa}\n" +
-                "Concepto: ${comp.concepto}\n" +
-                "Total: ${pesos(comp.monto)}"
+                    "Fecha: ${comp.fecha.texto()} ${comp.hora}\n" +
+                    "RUT: ${usuario?.rutOculto() ?: ""}\n" +
+                    "Empresa: ${comp.empresa}\n" +
+                    "Concepto: ${comp.concepto}\n" +
+                    "Total: ${pesos(comp.monto)}"
             compartirTexto(context, "Comprobante PagoFlex", texto)
-        }
+        })
         BotonSecundario("Volver al inicio", vm::volverAlInicio, color = ColoresBotones.comprobanteVolverInicio)
     }
 }
