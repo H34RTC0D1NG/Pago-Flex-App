@@ -44,9 +44,10 @@ class AdminViewModel(private val repo: Repositorio) : ViewModel() {
             repo.sincronizarTodo()
             val usuarios = repo.usuarios()
             val compromisos = repo.todosLosCompromisos()
+            val compromisosTop = repo.primerosCompromisos()
             val reportes = repo.todosLosReportes()
             _uiState.update {
-                it.copy(usuarios = usuarios, compromisos = compromisos, reportes = reportes, sinServidor = !repo.enLinea)
+                it.copy(usuarios = usuarios, compromisos = compromisos, compromisosTop = compromisosTop, reportes = reportes, sinServidor = !repo.enLinea)
             }
         }
     }

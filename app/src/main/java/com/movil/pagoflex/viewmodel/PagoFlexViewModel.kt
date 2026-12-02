@@ -98,7 +98,7 @@ class PagoFlexViewModel(private val repo: Repositorio, private val vibrador: Vib
         viewModelScope.launch {
             val sincronizado: Boolean? = if (conServidor) repo.sincronizarCliente(usuario.id) else null
             val compromisos = repo.compromisos(usuario.id)
-            val compromisosTop = repo.primerosCompromisos(usuario.id)
+            val compromisosTop = repo.primerosCompromisos()
             val comprobantes = repo.comprobantes(usuario.id)
             val reportes = repo.reportes(usuario.id)
             val recomendaciones = repo.recomendaciones(usuario.id)

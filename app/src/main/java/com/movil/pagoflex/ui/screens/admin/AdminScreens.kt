@@ -176,7 +176,7 @@ fun AdminCompromisosScreen(vm: PagoFlexViewModel, admin: AdminUiState, avm: Admi
         Chips(listOf<Long?>(null) + admin.clientes().map { it.id }, admin.filtroUsuarioId, avm::onFiltroUsuario) { id ->
             if (id == null) "Todos" else admin.nombreDe(id).split(" ").first()
         }
-        val lista = admin.compromisosFiltrados()
+        val lista = admin.compromisosTop
         Text(
             "${lista.size} cobro(s) · por pagar: ${pesos(lista.filter { it.porPagar() }.sumOf { it.total() })}",
             style = MaterialTheme.typography.bodyMedium

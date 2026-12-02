@@ -97,7 +97,7 @@ fun CompromisosScreen(uiState: PagoFlexUiState, vm: PagoFlexViewModel) {
             onSeleccionar = vm::onFiltroEstado,
             textoDe = { it?.etiqueta ?: "Todos" }
         )
-        val lista = uiState.compromisosTop.filter { uiState.filtroEstado == null || it.estadoActual() == uiState.filtroEstado }
+        val lista = uiState.compromisosTop
         Text(
             "${lista.size} compromiso(s) de ${lista.map { it.empresa }.distinct().size} empresa(s)",
             style = MaterialTheme.typography.bodyMedium
@@ -219,11 +219,11 @@ fun ComprobanteScreen(uiState: PagoFlexUiState, vm: PagoFlexViewModel) {
         BotonPrincipal("Ver mis logros", { vm.irA(Pantalla.HISTORIAL) }, color = ColoresBotones.comprobanteVerLogros)
         BotonSecundario("Compartir comprobante", color = ColoresBotones.comprobanteCompartir, onClick = {
             val texto = "Comprobante PagoFlex N° ${comp.numero}\n" +
-                    "Fecha: ${comp.fecha.texto()} ${comp.hora}\n" +
-                    "RUT: ${usuario?.rutOculto() ?: ""}\n" +
-                    "Empresa: ${comp.empresa}\n" +
-                    "Concepto: ${comp.concepto}\n" +
-                    "Total: ${pesos(comp.monto)}"
+                "Fecha: ${comp.fecha.texto()} ${comp.hora}\n" +
+                "RUT: ${usuario?.rutOculto() ?: ""}\n" +
+                "Empresa: ${comp.empresa}\n" +
+                "Concepto: ${comp.concepto}\n" +
+                "Total: ${pesos(comp.monto)}"
             compartirTexto(context, "Comprobante PagoFlex", texto)
         })
         BotonSecundario("Volver al inicio", vm::volverAlInicio, color = ColoresBotones.comprobanteVolverInicio)

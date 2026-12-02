@@ -401,6 +401,7 @@ data class PagoFlexUiState(
 data class AdminUiState(
     val usuarios: List<Usuario> = emptyList(),
     val compromisos: List<Compromiso> = emptyList(),
+    val compromisosTop: List<Compromiso> = emptyList(),
     val reportes: List<Reporte> = emptyList(),
     val filtroUsuarioId: Long? = null,
     val mensaje: EstadoOperacion = EstadoOperacion.Inactivo,
