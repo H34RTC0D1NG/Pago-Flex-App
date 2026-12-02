@@ -96,7 +96,7 @@ class PagoFlexViewModel(private val repo: Repositorio, private val vibrador: Vib
     fun refrescar(conServidor: Boolean = false) {
         val usuario = _uiState.value.usuario ?: return
         viewModelScope.launch {
-            if (conServidor) repo.sincronizarCliente(usuario.id)
+            val sincronizado: Boolean? = if (conServidor) repo.sincronizarCliente(usuario.id) else null
             val compromisos = repo.compromisos(usuario.id)
             val comprobantes = repo.comprobantes(usuario.id)
             val reportes = repo.reportes(usuario.id)
@@ -115,7 +115,8 @@ class PagoFlexViewModel(private val repo: Repositorio, private val vibrador: Vib
                     vencidos = compromisos.count { c -> c.estadoActual() == EstadoCompromiso.VENCIDO },
                     indicador = indicador,
                     categoria = Reglas.categoria(indicador),
-                    sinServidor = !repo.enLinea
+                    // Sin sincronización no tocamos el banner: conserva lo que ya mostraba.
+                    sinServidor = sincronizado?.not() ?: it.sinServidor
                 )
             }
         }

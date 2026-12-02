@@ -99,12 +99,12 @@ interface ReferidosApi {
 }
 
 object RetrofitService {
-    const val SERVIDOR = "http://10.0.2.2"
+    val SERVIDOR: String = com.movil.pagoflex.BuildConfig.SERVIDOR_API
 
     private val cliente: OkHttpClient by lazy {
         OkHttpClient.Builder()
-            .connectTimeout(3, TimeUnit.SECONDS)
-            .readTimeout(5, TimeUnit.SECONDS)
+            .connectTimeout(10, TimeUnit.SECONDS)
+            .readTimeout(15, TimeUnit.SECONDS)
             .build()
     }
 

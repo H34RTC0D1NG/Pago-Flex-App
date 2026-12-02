@@ -2,6 +2,7 @@ package com.movil.pagoflex.data
 
 import android.content.Context
 import android.content.SharedPreferences
+import android.util.Log
 import com.movil.pagoflex.model.AccionReporte
 import com.movil.pagoflex.model.Aviso
 import com.movil.pagoflex.model.Comprobante
@@ -30,6 +31,8 @@ import com.movil.pagoflex.network.NuevoUsuarioDto
 import com.movil.pagoflex.network.PagoDto
 import com.movil.pagoflex.network.RegistroDto
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import retrofit2.HttpException
 import retrofit2.Response
@@ -52,8 +55,12 @@ class Repositorio(private val bd: BaseDatos, private val prefs: SharedPreference
             }
     }
 
+    @Volatile
     var enLinea = true
         private set
+
+    // Evita que dos sincronizaciones se pisen: la última en terminar define el estado de conexión.
+    private val mutexSincronizacion = Mutex()
 
     fun leerRut(): String = prefs.getString("rut", "") ?: ""
 
@@ -101,7 +108,12 @@ class Repositorio(private val bd: BaseDatos, private val prefs: SharedPreference
         return true
     }
 
-    suspend fun sincronizarCliente(usuarioId: Long): Boolean = withContext(Dispatchers.IO) {
+    suspend fun sincronizarCliente(usuarioId: Long): Boolean {
+        Log.d("PagoFlexSync", "sincronizarCliente($usuarioId) iniciado")
+        return mutexSincronizacion.withLock { sincronizarClienteSinBloqueo(usuarioId) }
+    }
+
+    private suspend fun sincronizarClienteSinBloqueo(usuarioId: Long): Boolean = withContext(Dispatchers.IO) {
         try {
             val usuario = RetrofitService.usuarios.obtener(usuarioId).aModelo()
             val compromisos = RetrofitService.compromisos.listar(usuarioId).map { it.aModelo() }
@@ -113,14 +125,19 @@ class Repositorio(private val bd: BaseDatos, private val prefs: SharedPreference
             enLinea = true
             true
         } catch (e: IOException) {
+            Log.e("PagoFlexSync", "sincronizarCliente: error de red", e)
             enLinea = false
             false
         } catch (e: HttpException) {
+            Log.e("PagoFlexSync", "sincronizarCliente: HTTP ${e.code()} ${e.message()}", e)
             false
         }
     }
 
-    suspend fun sincronizarTodo(): Boolean = withContext(Dispatchers.IO) {
+    suspend fun sincronizarTodo(): Boolean =
+        mutexSincronizacion.withLock { sincronizarTodoSinBloqueo() }
+
+    private suspend fun sincronizarTodoSinBloqueo(): Boolean = withContext(Dispatchers.IO) {
         try {
             val usuarios = RetrofitService.usuarios.listar().map { it.aModelo() }
             val compromisos = RetrofitService.compromisos.listar(null).map { it.aModelo() }
