@@ -1,5 +1,9 @@
 package com.movil.pagoflex.ui.components
 
+import com.movil.pagoflex.ui.theme.ColorBoton
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
@@ -133,30 +137,48 @@ fun Estadistica(valor: String, etiqueta: String, modifier: Modifier = Modifier) 
     }
 }
 
+/** Texto blanco o negro, según cuál se lea mejor sobre el color de fondo del botón. */
+private fun textoSobre(fondo: Color): Color = if (fondo.luminance() > 0.5f) Color.Black else Color.White
+
 @Composable
-fun BotonPrincipal(texto: String, onClick: () -> Unit, habilitado: Boolean = true) {
-    Button(onClick = onClick, enabled = habilitado, modifier = Modifier.fillMaxWidth().height(50.dp)) {
+fun BotonPrincipal(texto: String, onClick: () -> Unit, habilitado: Boolean = true, color: ColorBoton) {
+    Button(
+        onClick = onClick,
+        enabled = habilitado,
+        colors = ButtonDefaults.buttonColors(containerColor = color.valor, contentColor = textoSobre(color.valor)),
+        modifier = Modifier.fillMaxWidth().height(50.dp)
+    ) {
         Text(texto)
     }
 }
 
 @Composable
-fun BotonSecundario(texto: String, onClick: () -> Unit) {
-    OutlinedButton(onClick = onClick, modifier = Modifier.fillMaxWidth().height(50.dp)) {
+fun BotonSecundario(
+    texto: String,
+    onClick: () -> Unit,
+    color: ColorBoton,
+    modifier: Modifier = Modifier.fillMaxWidth()
+) {
+    OutlinedButton(
+        onClick = onClick,
+        colors = ButtonDefaults.outlinedButtonColors(contentColor = color.valor),
+        border = BorderStroke(1.dp, color.valor),
+        modifier = modifier.height(50.dp)
+    ) {
         Text(texto)
     }
 }
 
 @Composable
-fun BotonMenu(titulo: String, descripcion: String, onClick: () -> Unit) {
+fun BotonMenu(titulo: String, descripcion: String, color: ColorBoton, onClick: () -> Unit) {
     Card(
         modifier = Modifier.fillMaxWidth().clickable { onClick() },
         shape = MaterialTheme.shapes.large,
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)
+        colors = CardDefaults.cardColors(containerColor = color.valor)
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
-            Text(titulo, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onPrimaryContainer)
-            Text(descripcion, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onPrimaryContainer)
+            Text(titulo, style = MaterialTheme.typography.titleMedium, color = textoSobre(color.valor))
+            Text(descripcion, style = MaterialTheme.typography.bodyMedium, color = textoSobre(color.valor))
         }
     }
 }

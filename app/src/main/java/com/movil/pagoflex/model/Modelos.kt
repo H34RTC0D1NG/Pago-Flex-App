@@ -342,6 +342,7 @@ data class PagoFlexUiState(
 
     val usuario: Usuario? = null,
     val compromisos: List<Compromiso> = emptyList(),
+    val compromisosTop: List<Compromiso> = emptyList(),
     val comprobantes: List<Comprobante> = emptyList(),
     val reportes: List<Reporte> = emptyList(),
     val recomendaciones: List<Recomendacion> = emptyList(),

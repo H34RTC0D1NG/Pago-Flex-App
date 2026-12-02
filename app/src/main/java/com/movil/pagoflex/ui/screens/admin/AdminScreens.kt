@@ -1,5 +1,6 @@
 package com.movil.pagoflex.ui.screens.admin
 
+import com.movil.pagoflex.ui.theme.ColoresBotones
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -66,22 +67,22 @@ fun AdminInicioScreen(uiState: PagoFlexUiState, vm: PagoFlexViewModel, admin: Ad
             Estadistica(admin.reportesAbiertos().size.toString(), "Reportes", Modifier.weight(1f))
         }
         Text("Total por cobrar: " + pesos(admin.totalPorCobrar()), style = MaterialTheme.typography.titleMedium)
-        BotonMenu("Personas", "Agregar clientes o administradores, cambiar roles, desactivar o eliminar") {
+        BotonMenu("Personas", "Agregar clientes o administradores, cambiar roles, desactivar o eliminar", color = ColoresBotones.adminPersonas) {
             avm.limpiarMensaje()
             vm.irA(Pantalla.ADMIN_USUARIOS)
         }
-        BotonMenu("Cobros", "Crear, editar y eliminar compromisos de cada cliente") {
+        BotonMenu("Cobros", "Crear, editar y eliminar compromisos de cada cliente", color = ColoresBotones.adminCobros) {
             avm.limpiarMensaje()
             avm.onFiltroUsuario(null)
             vm.irA(Pantalla.ADMIN_COMPROMISOS)
         }
-        BotonMenu("Reportes de clientes", "Revisar y cerrar los problemas que reportan") {
+        BotonMenu("Reportes de clientes", "Revisar y cerrar los problemas que reportan", color = ColoresBotones.adminReportes) {
             avm.limpiarMensaje()
             vm.irA(Pantalla.ADMIN_REPORTES)
         }
-        BotonMenu("Indicadores económicos", "UF, dólar y UTM del día") { vm.irA(Pantalla.INDICADORES) }
-        BotonPrincipal("Actualizar datos", avm::cargarTodo)
-        BotonSecundario("Cerrar sesión", vm::cerrarSesion)
+        BotonMenu("Indicadores económicos", "UF, dólar y UTM del día", color = ColoresBotones.adminIndicadores) { vm.irA(Pantalla.INDICADORES) }
+        BotonPrincipal("Actualizar datos", avm::cargarTodo, color = ColoresBotones.adminActualizarDatos)
+        BotonSecundario("Cerrar sesión", vm::cerrarSesion, color = ColoresBotones.adminCerrarSesion)
     }
 }
 
@@ -93,7 +94,7 @@ fun AdminUsuariosScreen(uiState: PagoFlexUiState, vm: PagoFlexViewModel, admin: 
         BotonPrincipal("Agregar persona", {
             avm.nuevoUsuario()
             vm.irA(Pantalla.ADMIN_USUARIO_FORM)
-        })
+        }, color = ColoresBotones.adminAgregarPersona)
         MensajeOperacion(admin.mensaje)
         Text("${admin.usuarios.size} persona(s) registradas", style = MaterialTheme.typography.bodyMedium)
         admin.usuarios.forEach { p ->
@@ -158,7 +159,7 @@ fun AdminUsuarioFormScreen(vm: PagoFlexViewModel, admin: AdminUiState, avm: Admi
         Tarjeta(titulo = "Rol") {
             Chips(Rol.entries, f.rol, { r -> avm.onFormUsuario { it.copy(rol = r) } }) { it.etiqueta }
         }
-        BotonPrincipal("Guardar persona", { avm.guardarUsuario { vm.volver() } }, admin.estadoFormulario !is EstadoOperacion.Cargando)
+        BotonPrincipal("Guardar persona", { avm.guardarUsuario { vm.volver() } }, admin.estadoFormulario !is EstadoOperacion.Cargando, color = ColoresBotones.adminGuardarPersona)
         MensajeOperacion(admin.estadoFormulario)
     }
 }
@@ -170,7 +171,7 @@ fun AdminCompromisosScreen(vm: PagoFlexViewModel, admin: AdminUiState, avm: Admi
         BotonPrincipal("Nuevo cobro", {
             avm.nuevoCompromiso()
             vm.irA(Pantalla.ADMIN_COMPROMISO_FORM)
-        })
+        }, color = ColoresBotones.adminNuevoCobro)
         MensajeOperacion(admin.mensaje)
         Chips(listOf<Long?>(null) + admin.clientes().map { it.id }, admin.filtroUsuarioId, avm::onFiltroUsuario) { id ->
             if (id == null) "Todos" else admin.nombreDe(id).split(" ").first()
@@ -246,7 +247,7 @@ fun AdminCompromisoFormScreen(vm: PagoFlexViewModel, admin: AdminUiState, avm: A
                 ) { it.etiqueta }
             }
         }
-        BotonPrincipal("Guardar cobro", { avm.guardarCompromiso { vm.volver() } }, admin.estadoFormulario !is EstadoOperacion.Cargando)
+        BotonPrincipal("Guardar cobro", { avm.guardarCompromiso { vm.volver() } }, admin.estadoFormulario !is EstadoOperacion.Cargando, color = ColoresBotones.adminGuardarCobro)
         MensajeOperacion(admin.estadoFormulario)
     }
 }

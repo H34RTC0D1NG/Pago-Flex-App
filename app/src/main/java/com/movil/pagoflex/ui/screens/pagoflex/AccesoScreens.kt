@@ -1,5 +1,10 @@
 package com.movil.pagoflex.ui.screens.pagoflex
 
+import com.movil.pagoflex.ui.theme.ColoresBotones
+import kotlinx.coroutines.delay
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.AlertDialog
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -43,16 +48,31 @@ fun IngresoScreen(uiState: PagoFlexUiState, vm: PagoFlexViewModel) {
         BotonPrincipal(
             texto = "Ingresar",
             onClick = vm::onIngresar,
-            habilitado = !uiState.bloqueado && uiState.estadoIngreso !is EstadoOperacion.Cargando
+            habilitado = !uiState.bloqueado && uiState.estadoIngreso !is EstadoOperacion.Cargando,
+            color = ColoresBotones.ingresoIngresar
         )
-        MensajeOperacion(uiState.estadoIngreso)
+        // Alerta de "cuenta creada": se cierra sola a los 5 segundos
+        val exito = uiState.estadoIngreso as? EstadoOperacion.Exito
+        if (exito != null) {
+            LaunchedEffect(exito) {
+                delay(5_000)
+                vm.cerrarAlerta()
+            }
+            AlertDialog(
+                onDismissRequest = vm::cerrarAlerta,
+                title = { Text("Cuenta creada") },
+                text = { Text(exito.mensaje) },
+                confirmButton = { TextButton(onClick = vm::cerrarAlerta) { Text("OK") } }
+            )
+        }
+        MensajeOperacion(if (exito != null) EstadoOperacion.Inactivo else uiState.estadoIngreso)
         Tarjeta(titulo = "Cuentas de prueba (PIN 1234)") {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedButton(onClick = vm::usarCuentaCliente, modifier = Modifier.weight(1f)) { Text("Cliente") }
-                OutlinedButton(onClick = vm::usarCuentaAdmin, modifier = Modifier.weight(1f)) { Text("Administrador") }
+                BotonSecundario("Cliente", vm::usarCuentaCliente, color = ColoresBotones.ingresoCuentaCliente, modifier = Modifier.weight(1f))
+                BotonSecundario("Administrador", vm::usarCuentaAdmin, color = ColoresBotones.ingresoCuentaAdmin, modifier = Modifier.weight(1f))
             }
         }
-        BotonSecundario("No tengo cuenta, quiero crearla", vm::irARegistro)
+        BotonSecundario("No tengo cuenta, quiero crearla", vm::irARegistro, color = ColoresBotones.ingresoCrearCuenta)
         Tarjeta(titulo = "Tu seguridad") {
             Text(
                 "Tu PIN se guarda cifrado. Después de 3 intentos fallidos la app se bloquea 30 segundos.",
@@ -95,7 +115,7 @@ fun RegistroScreen(uiState: PagoFlexUiState, vm: PagoFlexViewModel) {
             }
             f.errores["terminos"]?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium) }
         }
-        BotonPrincipal("Crear cuenta", vm::onRegistrar, uiState.estadoRegistro !is EstadoOperacion.Cargando)
+        BotonPrincipal("Crear cuenta", vm::onRegistrar, uiState.estadoRegistro !is EstadoOperacion.Cargando, color = ColoresBotones.registroCrearCuenta)
         MensajeOperacion(uiState.estadoRegistro)
         Text(
             "La cuenta se guarda en el teléfono y, si ms-usuarios está encendido, también en el servidor.",

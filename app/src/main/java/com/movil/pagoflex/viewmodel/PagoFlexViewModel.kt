@@ -98,6 +98,7 @@ class PagoFlexViewModel(private val repo: Repositorio, private val vibrador: Vib
         viewModelScope.launch {
             val sincronizado: Boolean? = if (conServidor) repo.sincronizarCliente(usuario.id) else null
             val compromisos = repo.compromisos(usuario.id)
+            val compromisosTop = repo.primerosCompromisos(usuario.id)
             val comprobantes = repo.comprobantes(usuario.id)
             val reportes = repo.reportes(usuario.id)
             val recomendaciones = repo.recomendaciones(usuario.id)
@@ -106,6 +107,7 @@ class PagoFlexViewModel(private val repo: Repositorio, private val vibrador: Vib
             _uiState.update {
                 it.copy(
                     compromisos = compromisos,
+                    compromisosTop = compromisosTop,
                     comprobantes = comprobantes,
                     reportes = reportes,
                     recomendaciones = recomendaciones,
@@ -247,6 +249,10 @@ class PagoFlexViewModel(private val repo: Repositorio, private val vibrador: Vib
                 _uiState.update { it.copy(estadoRegistro = EstadoOperacion.Error(mensaje)) }
             }
         }
+    }
+
+    fun cerrarAlerta() {
+        _uiState.update { it.copy(estadoIngreso = EstadoOperacion.Inactivo) }
     }
 
     fun onFiltroEstado(estado: EstadoCompromiso?) {

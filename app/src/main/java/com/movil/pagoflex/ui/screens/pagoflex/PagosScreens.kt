@@ -1,5 +1,6 @@
 package com.movil.pagoflex.ui.screens.pagoflex
 
+import com.movil.pagoflex.ui.theme.ColoresBotones
 import androidx.compose.animation.core.animateIntAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Arrangement
@@ -75,15 +76,15 @@ fun InicioScreen(uiState: PagoFlexUiState, vm: PagoFlexViewModel) {
             Text("Próximo vencimiento: ${it.vencimiento.texto()} · ${it.empresa}", style = MaterialTheme.typography.bodyMedium)
         }
         if (primerPendiente != null) {
-            BotonPrincipal("Pagar ahora", { vm.verDetalle(primerPendiente.id) })
+            BotonPrincipal("Pagar ahora", { vm.verDetalle(primerPendiente.id) }, color = ColoresBotones.inicioPagarAhora)
         }
-        BotonMenu("Mis compromisos", "Todo lo que debes, de todas las empresas") { vm.irA(Pantalla.COMPROMISOS) }
-        BotonMenu("Historial y logros", "Tus pagos, comprobantes y reconocimientos") { vm.irA(Pantalla.HISTORIAL) }
-        BotonMenu("Indicadores económicos", "UF, dólar, euro y UTM del día") { vm.irA(Pantalla.INDICADORES) }
-        BotonMenu("Recomendar", "Invita a tu jardín, club o edificio") { vm.irA(Pantalla.REFERIDOS) }
-        BotonMenu("Mi perfil", "Tus datos y tu privacidad") { vm.irA(Pantalla.PERFIL) }
-        BotonMenu("Recordatorios y accesibilidad", "Avisos, texto grande y alto contraste") { vm.irA(Pantalla.AJUSTES) }
-        BotonSecundario("Cerrar sesión", vm::cerrarSesion)
+        BotonMenu("Mis compromisos", "Todo lo que debes, de todas las empresas", color = ColoresBotones.inicioCompromisos) { vm.irA(Pantalla.COMPROMISOS) }
+        BotonMenu("Historial y logros", "Tus pagos, comprobantes y reconocimientos", color = ColoresBotones.inicioHistorial) { vm.irA(Pantalla.HISTORIAL) }
+        BotonMenu("Indicadores económicos", "UF, dólar, euro y UTM del día", color = ColoresBotones.inicioIndicadores) { vm.irA(Pantalla.INDICADORES) }
+        BotonMenu("Recomendar", "Invita a tu jardín, club o edificio", color = ColoresBotones.inicioRecomendar) { vm.irA(Pantalla.REFERIDOS) }
+        BotonMenu("Mi perfil", "Tus datos y tu privacidad", color = ColoresBotones.inicioPerfil) { vm.irA(Pantalla.PERFIL) }
+        BotonMenu("Recordatorios y accesibilidad", "Avisos, texto grande y alto contraste", color = ColoresBotones.inicioAjustes) { vm.irA(Pantalla.AJUSTES) }
+        BotonSecundario("Cerrar sesión", vm::cerrarSesion, color = ColoresBotones.inicioCerrarSesion)
     }
 }
 
@@ -96,7 +97,7 @@ fun CompromisosScreen(uiState: PagoFlexUiState, vm: PagoFlexViewModel) {
             onSeleccionar = vm::onFiltroEstado,
             textoDe = { it?.etiqueta ?: "Todos" }
         )
-        val lista = uiState.compromisosFiltrados().sortedBy { it.vencimiento.valor() }
+        val lista = uiState.compromisosTop.filter { uiState.filtroEstado == null || it.estadoActual() == uiState.filtroEstado }
         Text(
             "${lista.size} compromiso(s) de ${lista.map { it.empresa }.distinct().size} empresa(s)",
             style = MaterialTheme.typography.bodyMedium
@@ -134,10 +135,10 @@ fun DetalleScreen(uiState: PagoFlexUiState, vm: PagoFlexViewModel) {
         if (bloqueo != null) {
             Tarjeta(titulo = "Antes de pagar") { Text(bloqueo, style = MaterialTheme.typography.bodyMedium) }
         }
-        if (c.porPagar() && bloqueo == null) BotonPrincipal("Pagar " + pesos(c.total()), vm::irAPagar)
-        if (c.porPagar()) BotonSecundario("Tengo un problema con este cobro", vm::irAReportar)
+        if (c.porPagar() && bloqueo == null) BotonPrincipal("Pagar " + pesos(c.total()), vm::irAPagar, color = ColoresBotones.detallePagar)
+        if (c.porPagar()) BotonSecundario("Tengo un problema con este cobro", vm::irAReportar, color = ColoresBotones.detalleReportar)
         uiState.comprobantes.find { it.compromisoId == c.id }?.let { comp ->
-            BotonSecundario("Ver comprobante") { vm.verComprobante(comp.id) }
+            BotonSecundario("Ver comprobante", color = ColoresBotones.detalleVerComprobante) { vm.verComprobante(comp.id) }
         }
         uiState.reportes.find { it.compromisoId == c.id }?.let { r ->
             Tarjeta(titulo = "Tu reporte ${r.numero}") {
@@ -171,7 +172,7 @@ fun PagoScreen(uiState: PagoFlexUiState, vm: PagoFlexViewModel) {
             uiState.errorMedio?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium) }
             Text("Pago simulado: no pedimos ni guardamos datos de tarjetas.", style = MaterialTheme.typography.bodyMedium)
         }
-        BotonPrincipal("Pagar " + pesos(c.total()), vm::onSolicitarPago, uiState.estadoPago !is EstadoOperacion.Cargando)
+        BotonPrincipal("Pagar " + pesos(c.total()), vm::onSolicitarPago, uiState.estadoPago !is EstadoOperacion.Cargando, color = ColoresBotones.pagoConfirmar)
         MensajeOperacion(uiState.estadoPago, vm::onSolicitarPago)
     }
     if (uiState.confirmarPago && c != null) {
@@ -215,8 +216,8 @@ fun ComprobanteScreen(uiState: PagoFlexUiState, vm: PagoFlexViewModel) {
             FilaDato("¿A tiempo?", if (comp.aTiempo) "Sí" else "No")
             FilaDato("Total pagado", pesos(comp.monto), destacado = true)
         }
-        BotonPrincipal("Ver mis logros", { vm.irA(Pantalla.HISTORIAL) })
-        BotonSecundario("Compartir comprobante") {
+        BotonPrincipal("Ver mis logros", { vm.irA(Pantalla.HISTORIAL) }, color = ColoresBotones.comprobanteVerLogros)
+        BotonSecundario("Compartir comprobante", color = ColoresBotones.comprobanteCompartir) {
             val texto = "Comprobante PagoFlex N° ${comp.numero}\n" +
                 "Fecha: ${comp.fecha.texto()} ${comp.hora}\n" +
                 "RUT: ${usuario?.rutOculto() ?: ""}\n" +
@@ -225,7 +226,7 @@ fun ComprobanteScreen(uiState: PagoFlexUiState, vm: PagoFlexViewModel) {
                 "Total: ${pesos(comp.monto)}"
             compartirTexto(context, "Comprobante PagoFlex", texto)
         }
-        BotonSecundario("Volver al inicio", vm::volverAlInicio)
+        BotonSecundario("Volver al inicio", vm::volverAlInicio, color = ColoresBotones.comprobanteVolverInicio)
     }
 }
 
@@ -248,7 +249,7 @@ fun ReportarScreen(uiState: PagoFlexUiState, vm: PagoFlexViewModel) {
                 f.error
             )
         }
-        BotonPrincipal("Enviar reporte", vm::onEnviarReporte, uiState.estadoReporte !is EstadoOperacion.Cargando)
+        BotonPrincipal("Enviar reporte", vm::onEnviarReporte, uiState.estadoReporte !is EstadoOperacion.Cargando, color = ColoresBotones.reporteEnviar)
         MensajeOperacion(uiState.estadoReporte)
         Text("Mientras revisamos tu caso el compromiso queda en revisión y no se puede pagar.", style = MaterialTheme.typography.bodyMedium)
         if (uiState.reportes.isNotEmpty()) {

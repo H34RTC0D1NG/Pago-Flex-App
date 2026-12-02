@@ -1,5 +1,6 @@
 package com.movil.pagoflex.ui.screens.pagoflex
 
+import com.movil.pagoflex.ui.theme.ColoresBotones
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.clickable
@@ -131,7 +132,7 @@ fun IndicadoresScreen(uiState: PagoFlexUiState, vm: PagoFlexViewModel) {
                 )
             }
         }
-        BotonPrincipal("Actualizar indicadores", vm::cargarIndicadores, uiState.estadoIndicadores !is EstadoOperacion.Cargando)
+        BotonPrincipal("Actualizar indicadores", vm::cargarIndicadores, uiState.estadoIndicadores !is EstadoOperacion.Cargando, color = ColoresBotones.indicadoresActualizar)
     }
 }
 
@@ -146,7 +147,7 @@ fun ReferidosScreen(uiState: PagoFlexUiState, vm: PagoFlexViewModel) {
                 "¿Le pagas a un jardín, club o edificio por transferencia? Recomiéndalo y, si se une, ganas un logro.",
                 style = MaterialTheme.typography.bodyMedium
             )
-            BotonSecundario("Compartir mi código") {
+            BotonSecundario("Compartir mi código", color = ColoresBotones.referidosCompartirCodigo) {
                 compartirTexto(
                     context, "Te invito a PagoFlex",
                     "Paga tus compromisos en un solo lugar con PagoFlex. Usa mi código: " + vm.codigoReferido()
@@ -163,7 +164,7 @@ fun ReferidosScreen(uiState: PagoFlexUiState, vm: PagoFlexViewModel) {
             }
             f.errores["autoriza"]?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium) }
         }
-        BotonPrincipal("Enviar recomendación", vm::onEnviarReferido, uiState.estadoReferido !is EstadoOperacion.Cargando)
+        BotonPrincipal("Enviar recomendación", vm::onEnviarReferido, uiState.estadoReferido !is EstadoOperacion.Cargando, color = ColoresBotones.referidosEnviar)
         MensajeOperacion(uiState.estadoReferido)
         Text("Máximo 5 recomendaciones. No hay premios en dinero.", style = MaterialTheme.typography.bodyMedium)
         Tarjeta(titulo = "Mis recomendaciones") {
@@ -194,7 +195,7 @@ fun PerfilScreen(uiState: PagoFlexUiState, vm: PagoFlexViewModel) {
                 FilaDato("Teléfono", u.telefono.ifBlank { "No registrado" })
                 FilaDato("Tipo de cuenta", u.rol.etiqueta)
             }
-            BotonPrincipal("Editar mis datos", vm::irAEditarPerfil)
+            BotonPrincipal("Editar mis datos", vm::irAEditarPerfil, color = ColoresBotones.perfilEditar)
         }
         Tarjeta(titulo = "Privacidad") {
             Interruptor("Ocultar montos en pantalla", uiState.ocultarMontos, vm::onOcultarMontos)
@@ -204,7 +205,7 @@ fun PerfilScreen(uiState: PagoFlexUiState, vm: PagoFlexViewModel) {
             Text("• Tus compromisos, pagos y comprobantes (base de datos del teléfono).", style = MaterialTheme.typography.bodyMedium)
             Text("• Nunca números de tarjeta, claves bancarias ni tu PIN como texto.", style = MaterialTheme.typography.bodyMedium)
         }
-        BotonSecundario("Cerrar sesión", vm::cerrarSesion)
+        BotonSecundario("Cerrar sesión", vm::cerrarSesion, color = ColoresBotones.perfilCerrarSesion)
     }
 }
 
@@ -224,7 +225,7 @@ fun EditarPerfilScreen(uiState: PagoFlexUiState, vm: PagoFlexViewModel) {
                 "Nuevo PIN (déjalo vacío para no cambiarlo)", f.errores["pin"], KeyboardType.NumberPassword, oculto = true
             )
         }
-        BotonPrincipal("Guardar cambios", vm::onGuardarPerfil, uiState.estadoPerfil !is EstadoOperacion.Cargando)
+        BotonPrincipal("Guardar cambios", vm::onGuardarPerfil, uiState.estadoPerfil !is EstadoOperacion.Cargando, color = ColoresBotones.editarPerfilGuardar)
         MensajeOperacion(uiState.estadoPerfil)
         Tarjeta(titulo = "Zona de peligro") {
             Text("Si eliminas tu cuenta se borran tus compromisos, pagos y recomendaciones.", style = MaterialTheme.typography.bodyMedium)

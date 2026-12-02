@@ -226,6 +226,8 @@ class Repositorio(private val bd: BaseDatos, private val prefs: SharedPreference
     }
 
     suspend fun compromisos(usuarioId: Long): List<Compromiso> = withContext(Dispatchers.IO) { bd.compromisosDe(usuarioId) }
+    suspend fun primerosCompromisos(usuarioId: Long): List<Compromiso> =
+        withContext(Dispatchers.IO) { bd.primerosCompromisosDe(usuarioId) }
     suspend fun comprobantes(usuarioId: Long): List<Comprobante> = withContext(Dispatchers.IO) { bd.comprobantesDe(usuarioId) }
     suspend fun reportes(usuarioId: Long): List<Reporte> = withContext(Dispatchers.IO) { bd.reportesDe(usuarioId) }
     suspend fun recomendaciones(usuarioId: Long): List<Recomendacion> = withContext(Dispatchers.IO) { bd.recomendacionesDe(usuarioId) }

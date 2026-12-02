@@ -278,6 +278,16 @@ class BaseDatos(private val context: Context) : SQLiteOpenHelper(context, "pagof
     fun compromisosDe(usuarioId: Long): List<Compromiso> =
         listaCompromisos(readableDatabase, usuarioId).sortedBy { it.vencimiento.valor() }
 
+    /** Los primeros [limite] compromisos del cliente, por fecha de vencimiento (se guarda como dd-MM-yyyy). */
+    fun primerosCompromisosDe(usuarioId: Long, limite: Int = 3): List<Compromiso> =
+        lista(
+            readableDatabase,
+            "SELECT * FROM compromisos WHERE usuario_id = ? " +
+                "ORDER BY substr(vencimiento,7,4) || substr(vencimiento,4,2) || substr(vencimiento,1,2) " +
+                "LIMIT ?",
+            arrayOf(usuarioId.toString(), limite.toString())
+        ) { aCompromiso(it) }
+
     fun todosLosCompromisos(): List<Compromiso> =
         lista(readableDatabase, "SELECT * FROM compromisos", null) { aCompromiso(it) }.sortedBy { it.vencimiento.valor() }
 
