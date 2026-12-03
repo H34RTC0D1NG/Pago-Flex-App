@@ -101,10 +101,28 @@ interface ReferidosApi {
 object RetrofitService {
     val SERVIDOR: String = com.movil.pagoflex.BuildConfig.SERVIDOR_API
 
+    private val TUNEL: String = com.movil.pagoflex.BuildConfig.SERVIDOR_TUNEL
+
+    // Si hay túnel configurado se usa una URL por puerto; si no, IP:puerto como antes.
+    private fun urlServicio(puerto: Int): String =
+        if (TUNEL.isNotBlank()) {
+            TUNEL.replace("{puerto}", puerto.toString()).let { if (it.endsWith("/")) it else "$it/" }
+        } else {
+            "$SERVIDOR:$puerto/"
+        }
+
     private val cliente: OkHttpClient by lazy {
         OkHttpClient.Builder()
             .connectTimeout(10, TimeUnit.SECONDS)
             .readTimeout(15, TimeUnit.SECONDS)
+            .addInterceptor { chain ->
+                // Evita la página de advertencia de los Dev Tunnels de VS Code
+                chain.proceed(
+                    chain.request().newBuilder()
+                        .addHeader("X-Tunnel-Skip-AntiPhishing-Page", "true")
+                        .build()
+                )
+            }
             .build()
     }
 
@@ -115,10 +133,10 @@ object RetrofitService {
         .build()
 
     val indicadores: IndicadoresApi by lazy { retrofit("https://mindicador.cl/").create(IndicadoresApi::class.java) }
-    val usuarios: UsuariosApi by lazy { retrofit("$SERVIDOR:8081/").create(UsuariosApi::class.java) }
-    val compromisos: CompromisosApi by lazy { retrofit("$SERVIDOR:8082/").create(CompromisosApi::class.java) }
-    val reportes: ReportesApi by lazy { retrofit("$SERVIDOR:8083/").create(ReportesApi::class.java) }
-    val referidos: ReferidosApi by lazy { retrofit("$SERVIDOR:8084/").create(ReferidosApi::class.java) }
+    val usuarios: UsuariosApi by lazy { retrofit(urlServicio(8081)).create(UsuariosApi::class.java) }
+    val compromisos: CompromisosApi by lazy { retrofit(urlServicio(8082)).create(CompromisosApi::class.java) }
+    val reportes: ReportesApi by lazy { retrofit(urlServicio(8083)).create(ReportesApi::class.java) }
+    val referidos: ReferidosApi by lazy { retrofit(urlServicio(8084)).create(ReferidosApi::class.java) }
 
     suspend fun obtenerIndicadores(): List<Indicador> {
         val r = indicadores.obtener()

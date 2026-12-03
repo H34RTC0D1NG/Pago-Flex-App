@@ -15,6 +15,8 @@ val propiedadesLocales = Properties().apply {
     if (archivo.exists()) archivo.inputStream().use { load(it) }
 }
 val servidorApi: String = propiedadesLocales.getProperty("servidor.api", "http://10.0.2.2")
+// Plantilla de la URL del túnel de VS Code, con {puerto} donde va el número. Ej: https://2w44xznf-{puerto}.brs.devtunnels.ms/
+val servidorTunel: String = propiedadesLocales.getProperty("servidor.tunel", "")
 
 android {
     namespace = "com.movil.pagoflex"
@@ -32,6 +34,7 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
         buildConfigField("String", "SERVIDOR_API", "\"$servidorApi\"")
+        buildConfigField("String", "SERVIDOR_TUNEL", "\"$servidorTunel\"")
     }
 
     signingConfigs {
