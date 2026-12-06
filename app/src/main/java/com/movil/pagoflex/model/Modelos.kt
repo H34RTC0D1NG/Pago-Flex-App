@@ -65,6 +65,7 @@ data class Fecha(val dia: Int, val mes: Int, val anio: Int) {
 enum class Pantalla(val titulo: String) {
     INGRESO("Ingresar"),
     REGISTRO("Crear cuenta"),
+    RECUPERAR("Recuperar PIN"),
     INICIO("Mi mes"),
     COMPROMISOS("Mis compromisos"),
     DETALLE("Detalle"),
@@ -94,6 +95,8 @@ sealed class EstadoOperacion {
 
 enum class Rol(val etiqueta: String) {
     ADMIN("Administrador"),
+    COBRADOR("Cobrador"),
+    AUDITOR("Auditor"),
     CLIENTE("Cliente")
 }
 
@@ -171,6 +174,12 @@ data class Usuario(
     fun primerNombre(): String = nombre.trim().split(" ").first()
 
     fun esAdmin(): Boolean = rol == Rol.ADMIN
+
+    // Permisos por rol. Admin: todo. Cobrador: cobros y reportes. Auditor: solo lectura del panel.
+    fun puedeVerPanel(): Boolean = rol != Rol.CLIENTE
+    fun puedeGestionarPersonas(): Boolean = rol == Rol.ADMIN
+    fun puedeGestionarCobros(): Boolean = rol == Rol.ADMIN || rol == Rol.COBRADOR
+    fun puedeResolverReportes(): Boolean = puedeGestionarCobros()
 }
 
 data class Compromiso(
@@ -273,6 +282,14 @@ data class FormRegistro(
     val errores: Map<String, String> = emptyMap()
 )
 
+data class FormRecuperar(
+    val rut: String = "",
+    val correo: String = "",
+    val pin: String = "",
+    val confirmarPin: String = "",
+    val errores: Map<String, String> = emptyMap()
+)
+
 data class FormPerfil(
     val nombre: String = "",
     val correo: String = "",
@@ -339,6 +356,9 @@ data class PagoFlexUiState(
 
     val formRegistro: FormRegistro = FormRegistro(),
     val estadoRegistro: EstadoOperacion = EstadoOperacion.Inactivo,
+
+    val formRecuperar: FormRecuperar = FormRecuperar(),
+    val estadoRecuperar: EstadoOperacion = EstadoOperacion.Inactivo,
 
     val usuario: Usuario? = null,
     val compromisos: List<Compromiso> = emptyList(),

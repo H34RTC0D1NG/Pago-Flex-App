@@ -73,6 +73,7 @@ fun IngresoScreen(uiState: PagoFlexUiState, vm: PagoFlexViewModel) {
             }
         }
         BotonSecundario("No tengo cuenta, quiero crearla", vm::irARegistro, color = ColoresBotones.ingresoCrearCuenta)
+        BotonSecundario("Olvidé mi PIN", vm::irARecuperar, color = ColoresBotones.ingresoCrearCuenta)
         Tarjeta(titulo = "Tu seguridad") {
             Text(
                 "Tu PIN se guarda cifrado. Después de 3 intentos fallidos la app se bloquea 30 segundos.",
@@ -119,6 +120,37 @@ fun RegistroScreen(uiState: PagoFlexUiState, vm: PagoFlexViewModel) {
         MensajeOperacion(uiState.estadoRegistro)
         Text(
             "La cuenta se guarda en el teléfono y, si ms-usuarios está encendido, también en el servidor.",
+            style = MaterialTheme.typography.bodyMedium
+        )
+    }
+}
+
+@Composable
+fun RecuperarScreen(uiState: PagoFlexUiState, vm: PagoFlexViewModel) {
+    val f = uiState.formRecuperar
+    PantallaBase(titulo = Pantalla.RECUPERAR.titulo, onVolver = vm::volver) {
+        Tarjeta(titulo = "Verifica tu cuenta") {
+            Campo(f.rut, { v -> vm.onFormRecuperar { it.copy(rut = v.take(12), errores = it.errores - "rut") } }, "RUT", f.errores["rut"])
+            Campo(
+                f.correo, { v -> vm.onFormRecuperar { it.copy(correo = v, errores = it.errores - "correo") } },
+                "Correo registrado", f.errores["correo"], KeyboardType.Email
+            )
+        }
+        Tarjeta(titulo = "Nuevo PIN") {
+            Campo(
+                f.pin, { v -> vm.onFormRecuperar { it.copy(pin = v.filter { c -> c.isDigit() }.take(4), errores = it.errores - "pin") } },
+                "PIN de 4 números", f.errores["pin"], KeyboardType.NumberPassword, oculto = true
+            )
+            Campo(
+                f.confirmarPin,
+                { v -> vm.onFormRecuperar { it.copy(confirmarPin = v.filter { c -> c.isDigit() }.take(4), errores = it.errores - "confirmarPin") } },
+                "Repite el PIN", f.errores["confirmarPin"], KeyboardType.NumberPassword, oculto = true
+            )
+        }
+        BotonPrincipal("Cambiar PIN", vm::onRecuperar, uiState.estadoRecuperar !is EstadoOperacion.Cargando, color = ColoresBotones.ingresoCrearCuenta)
+        MensajeOperacion(uiState.estadoRecuperar)
+        Text(
+            "Necesitas el RUT y el correo con que creaste la cuenta. Si no coinciden, el PIN no cambia.",
             style = MaterialTheme.typography.bodyMedium
         )
     }

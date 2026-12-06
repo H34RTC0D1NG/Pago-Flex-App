@@ -49,11 +49,17 @@ interface UsuariosApi {
     @PATCH("Api/Usuario/Modificar/{id}/Activo")
     suspend fun cambiarActivo(@Path("id") id: Long, @Query("Valor") activo: Boolean): UsuarioDto
 
+    @POST("Api/Usuario/RecuperarPin")
+    suspend fun recuperarPin(@Body datos: RecuperarPinDto): Response<Unit>
+
     @DELETE("Api/Usuario/Eliminar/{id}")
     suspend fun eliminar(@Path("id") id: Long): Response<Unit>
 }
 
 interface CompromisosApi {
+    @GET("Api/Compromiso/Obtener/{id}")
+    suspend fun obtener(@Path("id") id: Long): CompromisoDto
+
     @GET("Api/Compromiso/Listar")
     suspend fun listar(@Query("Usuario_ID") usuarioId: Long?): List<CompromisoDto>
 
@@ -77,6 +83,9 @@ interface CompromisosApi {
 }
 
 interface ReportesApi {
+    @GET("Api/Reporte/Obtener/{id}")
+    suspend fun obtener(@Path("id") id: Long): ReporteDto
+
     @GET("Api/Reporte/Listar")
     suspend fun listar(@Query("Usuario_ID") usuarioId: Long?): List<ReporteDto>
 
@@ -103,12 +112,13 @@ object RetrofitService {
 
     private val TUNEL: String = com.movil.pagoflex.BuildConfig.SERVIDOR_TUNEL
 
-    // Si hay túnel configurado se usa una URL por puerto; si no, IP:puerto como antes.
-    private fun urlServicio(puerto: Int): String =
+    private const val PUERTO_GATEWAY = 8090
+
+    private fun urlGateway(): String =
         if (TUNEL.isNotBlank()) {
-            TUNEL.replace("{puerto}", puerto.toString()).let { if (it.endsWith("/")) it else "$it/" }
+            TUNEL.replace("{puerto}", PUERTO_GATEWAY.toString()).let { if (it.endsWith("/")) it else "$it/" }
         } else {
-            "$SERVIDOR:$puerto/"
+            "$SERVIDOR:$PUERTO_GATEWAY/"
         }
 
     private val cliente: OkHttpClient by lazy {
@@ -132,11 +142,13 @@ object RetrofitService {
         .addConverterFactory(GsonConverterFactory.create())
         .build()
 
+    private val gateway: Retrofit by lazy { retrofit(urlGateway()) }
+
     val indicadores: IndicadoresApi by lazy { retrofit("https://mindicador.cl/").create(IndicadoresApi::class.java) }
-    val usuarios: UsuariosApi by lazy { retrofit(urlServicio(8081)).create(UsuariosApi::class.java) }
-    val compromisos: CompromisosApi by lazy { retrofit(urlServicio(8082)).create(CompromisosApi::class.java) }
-    val reportes: ReportesApi by lazy { retrofit(urlServicio(8083)).create(ReportesApi::class.java) }
-    val referidos: ReferidosApi by lazy { retrofit(urlServicio(8084)).create(ReferidosApi::class.java) }
+    val usuarios: UsuariosApi by lazy { gateway.create(UsuariosApi::class.java) }
+    val compromisos: CompromisosApi by lazy { gateway.create(CompromisosApi::class.java) }
+    val reportes: ReportesApi by lazy { gateway.create(ReportesApi::class.java) }
+    val referidos: ReferidosApi by lazy { gateway.create(ReferidosApi::class.java) }
 
     suspend fun obtenerIndicadores(): List<Indicador> {
         val r = indicadores.obtener()

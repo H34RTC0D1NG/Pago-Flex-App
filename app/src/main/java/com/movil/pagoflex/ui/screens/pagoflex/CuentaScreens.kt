@@ -122,7 +122,7 @@ fun IndicadoresScreen(uiState: PagoFlexUiState, vm: PagoFlexViewModel) {
             }
         }
         val uf = uiState.uf()
-        if (uf != null && uf.valor > 0 && uiState.usuario?.esAdmin() == false) {
+        if (uf != null && uf.valor > 0 && uiState.usuario?.puedeVerPanel() == false) {
             Tarjeta(titulo = "Tu mes convertido") {
                 FilaDato("Total del mes", uiState.montoVisible(uiState.totalMes))
                 FilaDato(

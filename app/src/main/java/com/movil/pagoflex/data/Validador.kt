@@ -3,6 +3,7 @@ package com.movil.pagoflex.data
 import com.movil.pagoflex.model.Fecha
 import com.movil.pagoflex.model.FormCompromiso
 import com.movil.pagoflex.model.FormPerfil
+import com.movil.pagoflex.model.FormRecuperar
 import com.movil.pagoflex.model.FormRegistro
 import com.movil.pagoflex.model.FormReferido
 import com.movil.pagoflex.model.FormUsuario
@@ -80,6 +81,15 @@ object Validador {
         agregar(errores, "pin", errorPin(form.pin))
         if (form.pin != form.confirmarPin) errores["confirmarPin"] = "Los PIN no coinciden"
         if (!form.aceptaTerminos) errores["terminos"] = "Debes aceptar los términos"
+        return errores
+    }
+
+    fun validarRecuperar(form: FormRecuperar): Map<String, String> {
+        val errores = mutableMapOf<String, String>()
+        agregar(errores, "rut", errorRut(form.rut))
+        agregar(errores, "correo", errorCorreo(form.correo))
+        agregar(errores, "pin", errorPin(form.pin))
+        if (form.confirmarPin != form.pin) agregar(errores, "confirmarPin", "Los PIN no coinciden")
         return errores
     }
 

@@ -29,6 +29,7 @@ import com.movil.pagoflex.network.NuevaRecomendacionDto
 import com.movil.pagoflex.network.NuevoReporteDto
 import com.movil.pagoflex.network.NuevoUsuarioDto
 import com.movil.pagoflex.network.PagoDto
+import com.movil.pagoflex.network.RecuperarPinDto
 import com.movil.pagoflex.network.RegistroDto
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
@@ -223,6 +224,18 @@ class Repositorio(private val bd: BaseDatos, private val prefs: SharedPreference
     suspend fun eliminarCuenta(usuarioId: Long): Unit = withContext(Dispatchers.IO) {
         servidor { revisar(RetrofitService.usuarios.eliminar(usuarioId)) }
         bd.eliminarUsuario(usuarioId)
+    }
+
+    // Recuperar el PIN necesita el servidor: verifica RUT y correo antes de cambiarlo.
+    suspend fun recuperarPin(rut: String, correo: String, pin: String): Unit = withContext(Dispatchers.IO) {
+        val rutLimpio = Validador.normalizarRut(rut)
+        val ok = servidor { revisar(RetrofitService.usuarios.recuperarPin(RecuperarPinDto(rutLimpio, correo.trim(), pin))) }
+            ?: throw IllegalStateException("Recuperar el PIN requiere conexión con el servidor.")
+        if (!ok) throw IllegalStateException("No se pudo cambiar el PIN.")
+        // Mantiene la copia local al día para que el ingreso sin conexión use el PIN nuevo.
+        bd.usuarioPorRut(rutLimpio)?.let { u ->
+            bd.actualizarUsuario(u.id, u.nombre, u.correo, u.comuna, u.telefono, Validador.hashPin(pin))
+        }
     }
 
     suspend fun compromisos(usuarioId: Long): List<Compromiso> = withContext(Dispatchers.IO) { bd.compromisosDe(usuarioId) }

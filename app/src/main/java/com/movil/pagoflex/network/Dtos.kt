@@ -80,7 +80,7 @@ data class UsuarioDto(
 ) {
     fun aModelo(): Usuario = Usuario(
         id = id ?: 0, rut = rut ?: "", nombre = nombre ?: "", correo = correo ?: "", comuna = comuna ?: "",
-        telefono = telefono ?: "", rol = if (rol.equals("ADMIN", ignoreCase = true)) Rol.ADMIN else Rol.CLIENTE, activo = activo ?: true
+        telefono = telefono ?: "", rol = Rol.entries.find { it.name.equals(rol, ignoreCase = true) } ?: Rol.CLIENTE, activo = activo ?: true
     )
 }
 
@@ -189,5 +189,11 @@ data class RecomendacionDto(
         estado = EstadoRecomendacion.entries.find { it.name.equals(estado, ignoreCase = true) } ?: EstadoRecomendacion.RECIBIDA
     )
 }
+
+data class RecuperarPinDto(
+    @SerializedName("Rut") val rut: String,
+    @SerializedName("Correo") val correo: String,
+    @SerializedName("PinNuevo") val pinNuevo: String
+)
 
 data class ErrorDto(val message: String?)

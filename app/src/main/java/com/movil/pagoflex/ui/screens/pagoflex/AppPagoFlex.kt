@@ -36,6 +36,7 @@ fun AppPagoFlex(vm: PagoFlexViewModel, avm: AdminViewModel) {
             when (pantalla) {
                 Pantalla.INGRESO -> IngresoScreen(uiState, vm)
                 Pantalla.REGISTRO -> RegistroScreen(uiState, vm)
+                Pantalla.RECUPERAR -> RecuperarScreen(uiState, vm)
                 Pantalla.INICIO -> InicioScreen(uiState, vm)
                 Pantalla.COMPROMISOS -> CompromisosScreen(uiState, vm)
                 Pantalla.DETALLE -> DetalleScreen(uiState, vm)
@@ -51,9 +52,9 @@ fun AppPagoFlex(vm: PagoFlexViewModel, avm: AdminViewModel) {
                 Pantalla.ADMIN_INICIO -> AdminInicioScreen(uiState, vm, admin, avm)
                 Pantalla.ADMIN_USUARIOS -> AdminUsuariosScreen(uiState, vm, admin, avm)
                 Pantalla.ADMIN_USUARIO_FORM -> AdminUsuarioFormScreen(vm, admin, avm)
-                Pantalla.ADMIN_COMPROMISOS -> AdminCompromisosScreen(vm, admin, avm)
+                Pantalla.ADMIN_COMPROMISOS -> AdminCompromisosScreen(uiState, vm, admin, avm)
                 Pantalla.ADMIN_COMPROMISO_FORM -> AdminCompromisoFormScreen(vm, admin, avm)
-                Pantalla.ADMIN_REPORTES -> AdminReportesScreen(vm, admin, avm)
+                Pantalla.ADMIN_REPORTES -> AdminReportesScreen(uiState, vm, admin, avm)
             }
         }
     }

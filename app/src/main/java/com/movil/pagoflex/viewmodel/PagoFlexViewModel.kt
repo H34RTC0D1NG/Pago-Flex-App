@@ -14,6 +14,7 @@ import com.movil.pagoflex.model.EstadoCompromiso
 import com.movil.pagoflex.model.EstadoOperacion
 import com.movil.pagoflex.model.FormPerfil
 import com.movil.pagoflex.model.FormReferido
+import com.movil.pagoflex.model.FormRecuperar
 import com.movil.pagoflex.model.FormRegistro
 import com.movil.pagoflex.model.FormReporte
 import com.movil.pagoflex.model.MedioPago
@@ -90,7 +91,7 @@ class PagoFlexViewModel(private val repo: Repositorio, private val vibrador: Vib
     }
 
     fun volverAlInicio() {
-        irSinVolver(if (_uiState.value.usuario?.esAdmin() == true) Pantalla.ADMIN_INICIO else Pantalla.INICIO)
+        irSinVolver(if (_uiState.value.usuario?.puedeVerPanel() == true) Pantalla.ADMIN_INICIO else Pantalla.INICIO)
     }
 
     fun refrescar(conServidor: Boolean = false) {
@@ -163,7 +164,7 @@ class PagoFlexViewModel(private val repo: Repositorio, private val vibrador: Vib
                 _uiState.update {
                     it.copy(usuario = usuario, pin = "", intentos = 0, estadoIngreso = EstadoOperacion.Inactivo, sinServidor = !repo.enLinea)
                 }
-                if (usuario.esAdmin()) {
+                if (usuario.puedeVerPanel()) {
                     irSinVolver(Pantalla.ADMIN_INICIO)
                 } else {
                     refrescar(true)
@@ -218,6 +219,45 @@ class PagoFlexViewModel(private val repo: Repositorio, private val vibrador: Vib
 
     fun onFormRegistro(cambio: (FormRegistro) -> FormRegistro) {
         _uiState.update { it.copy(formRegistro = cambio(it.formRegistro), estadoRegistro = EstadoOperacion.Inactivo) }
+    }
+
+    fun irARecuperar() {
+        _uiState.update { it.copy(formRecuperar = FormRecuperar(rut = it.rut), estadoRecuperar = EstadoOperacion.Inactivo) }
+        irA(Pantalla.RECUPERAR)
+    }
+
+    fun onFormRecuperar(cambio: (FormRecuperar) -> FormRecuperar) {
+        _uiState.update { it.copy(formRecuperar = cambio(it.formRecuperar), estadoRecuperar = EstadoOperacion.Inactivo) }
+    }
+
+    fun onRecuperar() {
+        val form = _uiState.value.formRecuperar
+        val errores = Validador.validarRecuperar(form)
+        if (errores.isNotEmpty()) {
+            vibrador.error()
+            _uiState.update { it.copy(formRecuperar = form.copy(errores = errores)) }
+            return
+        }
+        viewModelScope.launch {
+            _uiState.update { it.copy(estadoRecuperar = EstadoOperacion.Cargando) }
+            try {
+                repo.recuperarPin(form.rut, form.correo, form.pin)
+                vibrador.exito()
+                _uiState.update {
+                    it.copy(
+                        rut = form.rut.trim(), pin = "", errorRut = null, errorPin = null,
+                        formRecuperar = FormRecuperar(),
+                        estadoRecuperar = EstadoOperacion.Inactivo,
+                        estadoIngreso = EstadoOperacion.Exito("PIN actualizado. Ingresa con tu nuevo PIN.")
+                    )
+                }
+                volver()
+            } catch (e: Exception) {
+                val mensaje = mensajeDe(e, "No se pudo cambiar el PIN")
+                vibrador.error()
+                _uiState.update { it.copy(estadoRecuperar = EstadoOperacion.Error(mensaje)) }
+            }
+        }
     }
 
     fun onRegistrar() {

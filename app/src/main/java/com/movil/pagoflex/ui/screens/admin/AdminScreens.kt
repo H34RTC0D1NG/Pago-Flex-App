@@ -90,8 +90,9 @@ fun AdminInicioScreen(uiState: PagoFlexUiState, vm: PagoFlexViewModel, admin: Ad
 fun AdminUsuariosScreen(uiState: PagoFlexUiState, vm: PagoFlexViewModel, admin: AdminUiState, avm: AdminViewModel) {
     var aEliminar by remember { mutableStateOf<Usuario?>(null) }
     val miId = uiState.usuario?.id
+    val puede = uiState.usuario?.puedeGestionarPersonas() == true
     PantallaBase(titulo = Pantalla.ADMIN_USUARIOS.titulo, onVolver = vm::volver) {
-        BotonPrincipal("Agregar persona", {
+        if (puede) BotonPrincipal("Agregar persona", {
             avm.nuevoUsuario()
             vm.irA(Pantalla.ADMIN_USUARIO_FORM)
         }, color = ColoresBotones.adminAgregarPersona)
@@ -108,7 +109,7 @@ fun AdminUsuariosScreen(uiState: PagoFlexUiState, vm: PagoFlexViewModel, admin: 
                     }
                     Etiqueta(p.rol.etiqueta)
                 }
-                if (!soyYo) {
+                if (!soyYo && puede) {
                     Row(modifier = Modifier.horizontalScroll(rememberScrollState())) {
                         if (p.rol == Rol.CLIENTE) {
                             TextButton(onClick = {
@@ -165,10 +166,11 @@ fun AdminUsuarioFormScreen(vm: PagoFlexViewModel, admin: AdminUiState, avm: Admi
 }
 
 @Composable
-fun AdminCompromisosScreen(vm: PagoFlexViewModel, admin: AdminUiState, avm: AdminViewModel) {
+fun AdminCompromisosScreen(uiState: PagoFlexUiState, vm: PagoFlexViewModel, admin: AdminUiState, avm: AdminViewModel) {
     var aEliminar by remember { mutableStateOf<Compromiso?>(null) }
+    val puede = uiState.usuario?.puedeGestionarCobros() == true
     PantallaBase(titulo = Pantalla.ADMIN_COMPROMISOS.titulo, onVolver = vm::volver) {
-        BotonPrincipal("Nuevo cobro", {
+        if (puede) BotonPrincipal("Nuevo cobro", {
             avm.nuevoCompromiso()
             vm.irA(Pantalla.ADMIN_COMPROMISO_FORM)
         }, color = ColoresBotones.adminNuevoCobro)
@@ -184,12 +186,12 @@ fun AdminCompromisosScreen(vm: PagoFlexViewModel, admin: AdminUiState, avm: Admi
         lista.forEach { c ->
             Text(admin.nombreDe(c.usuarioId), style = MaterialTheme.typography.labelLarge)
             TarjetaCompromiso(c, pesos(c.total())) {
-                if (c.estado != EstadoCompromiso.PAGADO) {
+                if (puede && c.estado != EstadoCompromiso.PAGADO) {
                     avm.editarCompromiso(c)
                     vm.irA(Pantalla.ADMIN_COMPROMISO_FORM)
                 }
             }
-            if (c.estado != EstadoCompromiso.PAGADO) {
+            if (puede && c.estado != EstadoCompromiso.PAGADO) {
                 TextButton(onClick = { aEliminar = c }) { Text("Eliminar ${c.folio}", color = MaterialTheme.colorScheme.error) }
             }
         }
@@ -253,7 +255,8 @@ fun AdminCompromisoFormScreen(vm: PagoFlexViewModel, admin: AdminUiState, avm: A
 }
 
 @Composable
-fun AdminReportesScreen(vm: PagoFlexViewModel, admin: AdminUiState, avm: AdminViewModel) {
+fun AdminReportesScreen(uiState: PagoFlexUiState, vm: PagoFlexViewModel, admin: AdminUiState, avm: AdminViewModel) {
+    val puede = uiState.usuario?.puedeResolverReportes() == true
     PantallaBase(titulo = Pantalla.ADMIN_REPORTES.titulo, onVolver = vm::volver) {
         MensajeOperacion(admin.mensaje)
         Text("${admin.reportesAbiertos().size} abierto(s) de ${admin.reportes.size}", style = MaterialTheme.typography.bodyMedium)
@@ -266,7 +269,7 @@ fun AdminReportesScreen(vm: PagoFlexViewModel, admin: AdminUiState, avm: AdminVi
                 if (r.comentario.isNotBlank()) FilaDato("Comentario", r.comentario)
                 FilaDato("Fecha", r.fecha)
                 if (r.respuesta.isNotBlank()) FilaDato("Respuesta", r.respuesta)
-                if (r.estado == EstadoReporte.ABIERTO) {
+                if (puede && r.estado == EstadoReporte.ABIERTO) {
                     AccionReporte.entries.forEach { a ->
                         TextButton(onClick = { avm.resolverReporte(r.id, a) }) { Text(a.etiqueta) }
                     }
