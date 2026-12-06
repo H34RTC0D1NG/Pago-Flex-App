@@ -1,0 +1,24 @@
+VERIFICACIÓN DE FIRMA - PagoFlex
+================================
+
+APK revisado:      1-APK/PagoFlex-v1.0-release.apk
+Paquete:           com.movil.pagoflex
+Versión:           1.0 (versionCode 1)
+Tamaño:            8.682.672 bytes
+SHA-256 del APK:   7f0e3eb3e3711d5b888cbbaa9f6c47853f16a1aba5c55dcebb3e8b43a1f0cd34
+
+Generado:          06-12-2026 (incluye "Olvidé mi PIN" y ColoresBotones)
+Esquema de firma:  APK Signature Scheme v2  (v1 no se usa porque minSdk = 24)
+
+Certificado con el que está firmado el APK (SHA-256):
+  AD:54:18:44:C3:F0:41:18:20:A6:CA:26:BB:20:D1:7C:FF:C3:BC:DC:9B:E9:2B:48:21:A4:8F:FE:14:BD:80:88
+
+Certificado de la llave 2-Llave/pagoflex-release.jks, alias "pagoflex" (SHA-256):
+  AD:54:18:44:C3:F0:41:18:20:A6:CA:26:BB:20:D1:7C:FF:C3:BC:DC:9B:E9:2B:48:21:A4:8F:FE:14:BD:80:88
+
+RESULTADO: COINCIDEN -> el APK fue firmado con la llave pagoflex-release.jks.
+
+Datos del certificado
+  Propietario:  CN=PagoFlex, OU=DSY1105, O=Duoc UC, L=Santiago, ST=RM, C=CL
+  Algoritmo:    SHA384withRSA, llave RSA de 2048 bits
+  Válido desde: 24-11-2026  hasta: 11-04-2054
