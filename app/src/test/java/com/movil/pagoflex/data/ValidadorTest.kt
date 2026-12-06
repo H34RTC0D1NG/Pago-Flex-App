@@ -1,5 +1,6 @@
 package com.movil.pagoflex.data
 
+import com.movil.pagoflex.model.FormRecuperar
 import com.movil.pagoflex.model.FormCompromiso
 import com.movil.pagoflex.model.FormReferido
 import com.movil.pagoflex.model.FormRegistro
@@ -82,4 +83,13 @@ class ValidadorTest {
         val form = FormReferido("Jardin", "Jardin infantil", "Recoleta", "912345678", false)
         assertEquals(setOf("autoriza"), Validador.validarReferido(form).keys)
     }
+
+    @Test
+    fun recuperarPinValidaCamposYCoincidencia() {
+        val malo = Validador.validarRecuperar(FormRecuperar(rut = "15834207-3", correo = "ana@correo.cl", pin = "1234", confirmarPin = "4321"))
+        assertEquals("Los PIN no coinciden", malo["confirmarPin"])
+        val bueno = Validador.validarRecuperar(FormRecuperar(rut = "15834207-3", correo = "ana@correo.cl", pin = "1234", confirmarPin = "1234"))
+        assertTrue(bueno.isEmpty())
+    }
+
 }

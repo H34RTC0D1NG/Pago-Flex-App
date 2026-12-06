@@ -111,4 +111,18 @@ class ModelosTest {
         assertEquals("Ana Rojas Perez", s.nombreDe(2))
         assertEquals("Persona #9", s.nombreDe(9))
     }
+
+    @Test
+    fun permisosSegunElRol() {
+        val cobrador = DatosPrueba.cliente().copy(rol = Rol.COBRADOR)
+        val auditor = DatosPrueba.cliente().copy(rol = Rol.AUDITOR)
+        val cliente = DatosPrueba.cliente()
+        assertTrue(cobrador.puedeVerPanel() && cobrador.puedeGestionarCobros() && cobrador.puedeResolverReportes())
+        assertFalse(cobrador.puedeGestionarPersonas())
+        assertTrue(auditor.puedeVerPanel())
+        assertFalse(auditor.puedeGestionarCobros() || auditor.puedeGestionarPersonas() || auditor.puedeResolverReportes())
+        assertFalse(cliente.puedeVerPanel())
+        assertTrue(DatosPrueba.admin().puedeGestionarPersonas())
+    }
+
 }
